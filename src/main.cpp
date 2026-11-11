@@ -1,7 +1,28 @@
 #include <iostream>
+#include <random>
+
+int Zufallsgenerator() {
+    static std::mt19937 Maschine(std::random_device{}());
+    std::uniform_int_distribution<int> Wuerfel(1, 13);
+    return Wuerfel(Maschine);
+}
+
+int Zufallsgenerator_Rank() {
+    int your_card = Zufallsgenerator();
+    std::cout << "Deine Karte ist: " << your_card << "\n";
+
+    if (your_card == 1) {
+        return 11;
+    } else if (your_card > 10) {
+        return 10;
+    } else {
+        return your_card;
+    }
+}
 
 int Bet_Menu() {
     std::cout << "Wie viel Coins möchten sie setzen?\n(1) = 50 Coins    (2) = 150 Coins   (3) = 300 Coins    (4) = 500 Coins\n";
+
     int PlayerCoinInput = 0;
     std::cin >> PlayerCoinInput;
 
@@ -16,11 +37,14 @@ int Bet_Menu() {
     } else {
         std::cout << "Das war keine korrekte Eingabe\n";
         return 0;
-    };
+    }
 }
 
 int main() {
     std::cout << "Willkommen beim BlackJack\n";
+
+    int Wert_ausgabe = Zufallsgenerator_Rank();
+    std::cout << "Dein Wert ist: " << Wert_ausgabe << "\n";
 
     int Player_Coins = 1000;
 
