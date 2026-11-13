@@ -46,46 +46,117 @@ int main() {
     int Player_Coins = 1000; // amount of coins
 
     while (Player_Coins >= 50) {
+
+        // ===== Bet =====
         std::cout << "Coins: " << Player_Coins << "\n\n";
         int Player_Bet = Bet_Menu();
 
         if (Player_Bet > Player_Coins) {
             std::cout << "Nicht genügend Coins\n";
         } else if (Player_Bet > 0) {
-            int Player_Hand = Zufallsgenerator_Rank() + Zufallsgenerator_Rank(); // determines the starting hand
-            std::cout << "Spieler: " << Player_Hand << "\n";
 
-            int Dealer_Hand = Zufallsgenerator_Rank(); // Draws dealers hand
-            std::cout << "Dealer: " << Dealer_Hand << "\n\n";
+            // ===== Player starting hand =====
+            int player_first_card = Zufallsgenerator_Rank();
+            int player_second_card = Zufallsgenerator_Rank();
+            int Player_Hand = player_first_card + player_second_card;
 
-            int Player_Turn = 0; // It's the players turn
-            std::cout << "(1) Hit       (2) Stand\n";
-            std::cin >> Player_Turn;
+            // count aces
+            int Ace_Counter_ph = 0; // aces of the player that still count as 11
+            if (player_first_card == 11) {
+                Ace_Counter_ph = Ace_Counter_ph + 1;
+            }
+            if (player_second_card == 11) {
+                Ace_Counter_ph = Ace_Counter_ph + 1;
+            }
 
-            while (Player_Turn == 1) {
-                int Player_Hit = Zufallsgenerator_Rank();
-                std::cout << "Deine Zusatzkarte ist: " << Player_Hit << "\n\n";
-                Player_Hand = Player_Hand + Player_Hit;
-                std::cout << "Spieler: " << Player_Hand << "\n\n";
-                std::cout << "Dealer: " << Dealer_Hand << "\n\n";
+            // turn aces from 11 into 1 if needed
+            while (Player_Hand > 21 && Ace_Counter_ph > 0) {
+                Player_Hand = Player_Hand - 10;
+                Ace_Counter_ph = Ace_Counter_ph - 1;
+            }
 
-                if (Player_Hand > 21) {
-                    break;
-                }
+            std::cout << "Spieler: " << player_first_card << ", " << player_second_card << "\nWert: " << Player_Hand << "\nAsse: " << Ace_Counter_ph << "\n";
+
+            // ===== Blackjack check =====
+            bool player_BJ_scan = false;
+            if (Player_Hand == 21) {
+                player_BJ_scan = true;
+            }
+
+            // ===== Dealer open card =====
+            int Dealer_Hand = Zufallsgenerator_Rank();
+            int Ace_Counter_d = 0; // aces of the dealer that still count as 11
+            if (Dealer_Hand == 11) {
+                Ace_Counter_d = Ace_Counter_d + 1;
+            }
+
+            std::cout << "Dealer: " << Dealer_Hand << "\nDealer Ace: " << Ace_Counter_d << "\n\n";
+
+            // ===== Player turn =====
+            int Player_Turn = 0;
+            if (player_BJ_scan == false) {
                 std::cout << "(1) Hit       (2) Stand\n";
                 std::cin >> Player_Turn;
             }
 
-            if (Player_Hand > 21) {
+            while (Player_Turn == 1) {
+
+                // draw a card
+                int Player_Hit = Zufallsgenerator_Rank();
+                if (Player_Hit == 11) {
+                    Ace_Counter_ph = Ace_Counter_ph + 1;
+                }
+                std::cout << "Deine Zusatzkarte ist: " << Player_Hit << "\n";
+
+                // add the card, turn aces into 1 if needed
+                Player_Hand = Player_Hand + Player_Hit;
+                while (Player_Hand > 21 && Ace_Counter_ph > 0) {
+                    Player_Hand = Player_Hand - 10;
+                    Ace_Counter_ph = Ace_Counter_ph - 1;
+                }
+
+                std::cout << "Spieler: " << Player_Hand << "\nAsse: " << Ace_Counter_ph << "\n\n";
+                std::cout << "Dealer: " << Dealer_Hand << "\n\n";
+
+                // bust: stop asking
+                if (Player_Hand > 21) {
+                    break;
+                }
+
+                std::cout << "(1) Hit       (2) Stand\n";
+                std::cin >> Player_Turn;
+            }
+
+            // ===== Result =====
+            if (player_BJ_scan == true) {
+                Player_Coins = Player_Coins + Player_Bet * 3 / 2;
+                std::cout << "BlackJack! Du gewinnst " << Player_Bet * 3 / 2 << " Coins\nGesamt: " << Player_Coins << "\n\n";
+            } else if (Player_Hand > 21) {
                 Player_Coins = Player_Coins - Player_Bet;
                 std::cout << "Bust! Du hast mit " << Player_Hand << " verloren :( Dir bleiben " << Player_Coins << " Übrig\n\n";
             } else if (Player_Turn == 2) {
+
+                // ===== Dealer turn =====
                 while (Dealer_Hand < 17) {
+
+                    // draw a card
                     int Dealer_Draw = Zufallsgenerator_Rank();
+                    if (Dealer_Draw == 11) {
+                        Ace_Counter_d = Ace_Counter_d + 1;
+                    }
                     std::cout << "Dealer zieht: " << Dealer_Draw << "\n";
+
+                    // add the card, turn aces into 1 if needed
                     Dealer_Hand = Dealer_Hand + Dealer_Draw;
-                    std::cout << "Dealer: " << Dealer_Hand << "\n\n";
+                    while (Dealer_Hand > 21 && Ace_Counter_d > 0) {
+                        Dealer_Hand = Dealer_Hand - 10;
+                        Ace_Counter_d = Ace_Counter_d - 1;
+                    }
+
+                    std::cout << "Dealer: " << Dealer_Hand << "\nDealer Ace: " << Ace_Counter_d << "\n\n";
                 }
+
+                // ===== Compare hands =====
                 if (Dealer_Hand > 21) {
                     Player_Coins = Player_Coins + Player_Bet;
                     std::cout << "Dealer Busted! Du gewinnst " << Player_Bet << " Coins\nGesamt: " << Player_Coins << "\n\n";
@@ -98,6 +169,7 @@ int main() {
                     Player_Coins = Player_Coins - Player_Bet;
                     std::cout << "Du hast verloren! :( Dir bleiben " << Player_Coins << " Übrig\n\n";
                 }
+
             } else {
                 std::cout << "Invalid\n";
             }
