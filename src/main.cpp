@@ -1,15 +1,14 @@
 #include <iostream>
 #include <random>
 
-int Zufallsgenerator() {
+int Zufallsgenerator() { // Generates random Numbers, in this case the cards
     static std::mt19937 Maschine(std::random_device{}());
     std::uniform_int_distribution<int> Wuerfel(1, 13);
     return Wuerfel(Maschine);
 }
 
-int Zufallsgenerator_Rank() {
+int Zufallsgenerator_Rank() { // converts the card into its value
     int your_card = Zufallsgenerator();
-    std::cout << "Deine Karte ist: " << your_card << "\n";
 
     if (your_card == 1) {
         return 11;
@@ -20,7 +19,7 @@ int Zufallsgenerator_Rank() {
     }
 }
 
-int Bet_Menu() {
+int Bet_Menu() { // The betting menu of the game
     std::cout << "Wie viel Coins möchten sie setzen?\n(1) = 50 Coins    (2) = 150 Coins   (3) = 300 Coins    (4) = 500 Coins\n";
 
     int PlayerCoinInput = 0;
@@ -43,10 +42,7 @@ int Bet_Menu() {
 int main() {
     std::cout << "Willkommen beim BlackJack\n";
 
-    int Wert_ausgabe = Zufallsgenerator_Rank();
-    std::cout << "Dein Wert ist: " << Wert_ausgabe << "\n";
-
-    int Player_Coins = 1000;
+    int Player_Coins = 1000; // amount of coins
 
     while (Player_Coins >= 50) {
         std::cout << "Coins: " << Player_Coins << "\n";
@@ -55,9 +51,36 @@ int main() {
         if (Player_Bet > Player_Coins) {
             std::cout << "Nicht genügend Coins\n";
         } else if (Player_Bet > 0) {
-            Player_Coins = Player_Coins - Player_Bet;
-            std::cout << "Du hast verloren :( Dir bleiben " << Player_Coins
-                      << " Übrig\n\n";
+            int Player_Hand = Zufallsgenerator_Rank() + Zufallsgenerator_Rank(); // determines the starting hand
+            std::cout << "Kartenwert: " << Player_Hand << "\n";
+
+            int Player_Turn = 0; // It's the players turn
+            std::cout << "(1) Hit       (2) Stand\n";
+            std::cin >> Player_Turn;
+
+            while (Player_Turn == 1) {
+                int Player_Hit = Zufallsgenerator_Rank();
+                std::cout << "Deine Zusatzkarte ist: " << Player_Hit << "\n";
+                Player_Hand = Player_Hand + Player_Hit;
+                std::cout << "Neuer Kartenwert: " << Player_Hand << "\n";
+
+                if (Player_Hand > 21) {
+                    break;
+                }
+
+                std::cout << "(1) Hit       (2) Stand\n";
+                std::cin >> Player_Turn;
+            }
+
+            if (Player_Hand > 21) {
+                Player_Coins = Player_Coins - Player_Bet;
+                std::cout << "Bust! Du hast mit " << Player_Hand << " verloren :( Dir bleiben " << Player_Coins << " Übrig\n\n";
+            } else if (Player_Turn == 2) {
+                Player_Coins = Player_Coins - Player_Bet;
+                std::cout << "Du hast verloren :( Dir bleiben " << Player_Coins << " Übrig\n\n";
+            } else {
+                std::cout << "Invalid\n";
+            }
         }
     }
 
