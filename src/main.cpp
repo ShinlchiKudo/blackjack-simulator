@@ -27,6 +27,13 @@ int Is_Ace(int Card) { // "Is this card an ace?"
     }
 }
 
+void Fix_Aces(int &Hand, int &Aces) { // turns aces from 11 into 1 while the hand is over 21
+    while (Hand > 21 && Aces > 0) {
+        Hand = Hand - 10;
+        Aces = Aces - 1;
+    }
+}
+
 int Bet_Menu() { // The betting menu of the game
     std::cout << "Wie viel Coins möchten sie setzen?\n(1) = 50 Coins    (2) = 150 Coins   (3) = 300 Coins    (4) = 500 Coins\n";
 
@@ -74,10 +81,7 @@ int main() {
             Ace_Counter_ph = Ace_Counter_ph + Is_Ace(player_second_card);
 
             // turn aces from 11 into 1 if needed
-            while (Player_Hand > 21 && Ace_Counter_ph > 0) {
-                Player_Hand = Player_Hand - 10;
-                Ace_Counter_ph = Ace_Counter_ph - 1;
-            }
+            Fix_Aces(Player_Hand, Ace_Counter_ph);
 
             std::cout << "Spieler: " << player_first_card << ", " << player_second_card << "\nWert: " << Player_Hand << "\nAsse: " << Ace_Counter_ph << "\n";
 
@@ -110,10 +114,7 @@ int main() {
 
                 // add the card, turn aces into 1 if needed
                 Player_Hand = Player_Hand + Player_Hit;
-                while (Player_Hand > 21 && Ace_Counter_ph > 0) {
-                    Player_Hand = Player_Hand - 10;
-                    Ace_Counter_ph = Ace_Counter_ph - 1;
-                }
+                Fix_Aces(Player_Hand, Ace_Counter_ph);
 
                 std::cout << "Spieler: " << Player_Hand << "\nAsse: " << Ace_Counter_ph << "\n\n";
                 std::cout << "Dealer: " << Dealer_Hand << "\n\n";
@@ -133,7 +134,7 @@ int main() {
                 std::cout << "BlackJack! Du gewinnst " << Player_Bet * 3 / 2 << " Coins\nGesamt: " << Player_Coins << "\n\n";
             } else if (Player_Hand > 21) {
                 Player_Coins = Player_Coins - Player_Bet;
-                std::cout << "Bust! Du hast mit " << Player_Hand << " verloren :( Dir bleiben " << Player_Coins << " Übrig\n\n";
+                std::cout << "Bust! Du hast mit " << Player_Hand << " verloren :( Dir bleiben " << Player_Coins << " übrig\n\n";
             } else if (Player_Turn == 2) {
 
                 // ===== Dealer turn =====
@@ -146,10 +147,7 @@ int main() {
 
                     // add the card, turn aces into 1 if needed
                     Dealer_Hand = Dealer_Hand + Dealer_Draw;
-                    while (Dealer_Hand > 21 && Ace_Counter_d > 0) {
-                        Dealer_Hand = Dealer_Hand - 10;
-                        Ace_Counter_d = Ace_Counter_d - 1;
-                    }
+                    Fix_Aces(Dealer_Hand, Ace_Counter_d);
 
                     std::cout << "Dealer: " << Dealer_Hand << "\nDealer Ace: " << Ace_Counter_d << "\n\n";
                 }
@@ -165,7 +163,7 @@ int main() {
                     std::cout << "Push!\n\n";
                 } else {
                     Player_Coins = Player_Coins - Player_Bet;
-                    std::cout << "Du hast verloren! :( Dir bleiben " << Player_Coins << " Übrig\n\n";
+                    std::cout << "Du hast verloren! :( Dir bleiben " << Player_Coins << " übrig\n\n";
                 }
 
             } else {
