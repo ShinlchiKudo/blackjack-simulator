@@ -19,6 +19,14 @@ int Zufallsgenerator_Rank() { // converts the card into its value
     }
 }
 
+int Is_Ace(int Card) { // "Is this card an ace?"
+    if (Card == 11) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+
 int Bet_Menu() { // The betting menu of the game
     std::cout << "Wie viel Coins möchten sie setzen?\n(1) = 50 Coins    (2) = 150 Coins   (3) = 300 Coins    (4) = 500 Coins\n";
 
@@ -62,12 +70,8 @@ int main() {
 
             // count aces
             int Ace_Counter_ph = 0; // aces of the player that still count as 11
-            if (player_first_card == 11) {
-                Ace_Counter_ph = Ace_Counter_ph + 1;
-            }
-            if (player_second_card == 11) {
-                Ace_Counter_ph = Ace_Counter_ph + 1;
-            }
+            Ace_Counter_ph = Ace_Counter_ph + Is_Ace(player_first_card);
+            Ace_Counter_ph = Ace_Counter_ph + Is_Ace(player_second_card);
 
             // turn aces from 11 into 1 if needed
             while (Player_Hand > 21 && Ace_Counter_ph > 0) {
@@ -86,9 +90,7 @@ int main() {
             // ===== Dealer open card =====
             int Dealer_Hand = Zufallsgenerator_Rank();
             int Ace_Counter_d = 0; // aces of the dealer that still count as 11
-            if (Dealer_Hand == 11) {
-                Ace_Counter_d = Ace_Counter_d + 1;
-            }
+            Ace_Counter_d = Ace_Counter_d + Is_Ace(Dealer_Hand);
 
             std::cout << "Dealer: " << Dealer_Hand << "\nDealer Ace: " << Ace_Counter_d << "\n\n";
 
@@ -103,9 +105,7 @@ int main() {
 
                 // draw a card
                 int Player_Hit = Zufallsgenerator_Rank();
-                if (Player_Hit == 11) {
-                    Ace_Counter_ph = Ace_Counter_ph + 1;
-                }
+                Ace_Counter_ph = Ace_Counter_ph + Is_Ace(Player_Hit);
                 std::cout << "Deine Zusatzkarte ist: " << Player_Hit << "\n";
 
                 // add the card, turn aces into 1 if needed
@@ -141,9 +141,7 @@ int main() {
 
                     // draw a card
                     int Dealer_Draw = Zufallsgenerator_Rank();
-                    if (Dealer_Draw == 11) {
-                        Ace_Counter_d = Ace_Counter_d + 1;
-                    }
+                    Ace_Counter_d = Ace_Counter_d + Is_Ace(Dealer_Draw);
                     std::cout << "Dealer zieht: " << Dealer_Draw << "\n";
 
                     // add the card, turn aces into 1 if needed
