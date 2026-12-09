@@ -1,1 +1,8 @@
+# Build output
 build/
+out/
+
+# Editor / IDE files
+.vs/
+.vscode/
+.cache/
