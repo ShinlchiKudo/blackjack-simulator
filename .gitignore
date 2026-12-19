@@ -6,3 +6,6 @@ out/
 .vs/
 .vscode/
 .cache/
+
+# Folder settings of the file manager Dolphin
+.directory
